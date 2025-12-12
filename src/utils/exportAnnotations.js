@@ -1,25 +1,36 @@
+// utils/exportAnnotations.js
+
+let globalId = 1; // простой счётчик, если нужен id
+
+export function buildJSONLObject(text, annotations, comments = []) {
+  const label = annotations.map((a) => [
+    a.start,
+    a.end,
+    a.labels[0], // берём первый id метки: "org", "cost", ...
+  ]);
+
+  return {
+    id: globalId++, // или передавай id снаружи
+    text,
+    label,
+    Comments: comments,
+  };
+}
+
 export function exportAnnotationsToJSONL(text, annotations) {
-  const lines = [];
+  const obj = buildJSONLObject(text, annotations);
 
-  lines.push(JSON.stringify({ text })); // первая строка — весь текст который у нас передается
-  lines.push(
-    JSON.stringify({
-      annotations: annotations.map((a) => ({
-        text: a.text,
-        start: a.start,
-        end: a.end,
-        labels: a.labels,
-      })),
-    })
-  );
+  const jsonlLine = JSON.stringify(obj);
 
-  const blob = new Blob([lines.join("\n")], { type: "text/plain" });
+  const blob = new Blob([jsonlLine + "\n"], {
+    type: "application/jsonl",
+  });
   const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "annotations.jsonl";
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
+
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "annotations.jsonl";
+  a.click();
+
   URL.revokeObjectURL(url);
 }
