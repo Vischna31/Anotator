@@ -1,16 +1,14 @@
-// utils/exportAnnotations.js
-
-let globalId = 1; // простой счётчик, если нужен id
+let globalId = 1; 
 
 export function buildJSONLObject(text, annotations, comments = []) {
   const label = annotations.map((a) => [
     a.start,
     a.end,
-    a.labels[0], // берём первый id метки: "org", "cost", ...
+    a.labels[0], 
   ]);
 
   return {
-    id: globalId++, // или передавай id снаружи
+    id: globalId++, 
     text,
     label,
     Comments: comments,
